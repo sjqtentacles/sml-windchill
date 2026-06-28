@@ -1,0 +1,33 @@
+signature WINDCHILL =
+sig
+  (* NWS wind chill formula (Fahrenheit, mph)
+     Valid: T <= 50 F, V >= 3 mph. Returns T if out of range. *)
+  val windChillF : {tF:real, windMph:real} -> real
+
+  (* Wind chill in Celsius (km/h). Converts to F/mph, applies WC formula, converts back. *)
+  val windChillC : {tC:real, windKmh:real} -> real
+
+  (* NOAA heat index (Fahrenheit). Valid T >= 80 F.
+     Uses Rothfusz polynomial; rh is a percentage (0..100).
+     Returns T if out of range. *)
+  val heatIndexF : {tF:real, rh:real} -> real
+
+  (* Heat index in Celsius; rh is a percentage (0..100). *)
+  val heatIndexC : {tC:real, rh:real} -> real
+
+  (* Humidex (Canada): tC=air temp, dewC=dew point, both in Celsius *)
+  val humidexC : {tC:real, dewC:real} -> real
+
+  (* Steadman apparent temperature (Celsius):
+     tC=dry bulb, rh=0..1, windMs=wind speed m/s *)
+  val apparentTempC : {tC:real, rh:real, windMs:real} -> real
+
+  (* Dew point in Celsius from temperature and relative humidity (0..1) *)
+  val dewPointC : {tC:real, rh:real} -> real
+
+  (* Unit helpers *)
+  val cToF     : real -> real
+  val fToC     : real -> real
+  val kmhToMph : real -> real
+  val mphToKmh : real -> real
+end
