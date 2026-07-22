@@ -1,5 +1,7 @@
 # sml-windchill
 
+[![CI](https://github.com/sjqtentacles/sml-windchill/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-windchill/actions/workflows/ci.yml)
+
 Zero-dependency Standard ML library for **apparent temperature indices**: NWS wind chill, NOAA heat index (Rothfusz polynomial), Canadian humidex, Steadman apparent temperature, Magnus dew point, and unit-conversion helpers.
 
 ## API
