@@ -71,8 +71,9 @@ Unit conversions:
 - **Heat index**: NWS algorithm; `rh` is a **percentage (0..100)**. The simple
   Steadman form averaged with T selects the regression: at 80 °F or more, the
   Rothfusz polynomial plus the NWS low-humidity (`rh` < 13, 80..112 °F) and
-  high-humidity (`rh` > 85, 80..87 °F) adjustments. Otherwise the average is
-  returned for T ≥ 80 °F, and the input temperature below 80 °F.
+  high-humidity (`rh` > 85, 80..87 °F) adjustments. Otherwise the average itself
+  is the result; it can be slightly below T. Below 40 °F the input temperature
+  is returned.
 - **Humidex**: Canadian formula using Buck vapour-pressure approximation.
 - **apparentTempC** / **dewPointC**: `rh` is a **fraction (0..1)**.
 - No solar radiation or clothing corrections.

@@ -17,8 +17,9 @@ struct
 
   (* NWS heat index; rh is a percentage 0..100. The simple Steadman form,
      averaged with the temperature, decides whether the Rothfusz regression
-     applies; the regression is then adjusted at very low and very high
-     humidity. *)
+     applies, and is the result when it does not; the regression is adjusted
+     at very low and very high humidity. Below 40 F, where the simple form
+     drifts far under the temperature, T is returned (as NCL does). *)
   fun heatIndexF {tF, rh} =
     let
       val t = tF
@@ -32,7 +33,8 @@ struct
           (r - 85.0) / 10.0 * ((87.0 - t) / 5.0)
         else 0.0
     in
-      if avg < 80.0 then (if t < 80.0 then t else avg)
+      if t < 40.0 then t
+      else if avg < 80.0 then avg
       else
         ~42.379
         + 2.04901523   * t
