@@ -2,8 +2,9 @@ structure Windchill :> WINDCHILL =
 struct
   fun cToF c     = c * 9.0 / 5.0 + 32.0
   fun fToC f     = (f - 32.0) * 5.0 / 9.0
-  fun kmhToMph k = k / 1.60934
-  fun mphToKmh m = m * 1.60934
+  (* the international mile is exactly 1.609344 km *)
+  fun kmhToMph k = k / 1.609344
+  fun mphToKmh m = m * 1.609344
 
   fun windChillF {tF, windMph} =
     if tF > 50.0 orelse windMph < 3.0 then tF
@@ -14,14 +15,25 @@ struct
   fun windChillC {tC, windKmh} =
     fToC (windChillF {tF = cToF tC, windMph = kmhToMph windKmh})
 
-  (* Rothfusz polynomial; rh is a percentage 0..100 *)
+  (* NWS heat index; rh is a percentage 0..100. The simple Steadman form,
+     averaged with the temperature, decides whether the Rothfusz regression
+     applies; the regression is then adjusted at very low and very high
+     humidity. *)
   fun heatIndexF {tF, rh} =
-    if tF < 80.0 then tF
-    else
-      let
-        val t = tF
-        val r = rh
-      in
+    let
+      val t = tF
+      val r = rh
+      val simple = 0.5 * (t + 61.0 + (t - 68.0) * 1.2 + r * 0.094)
+      val avg = (simple + t) / 2.0
+      val adjust =
+        if r < 13.0 andalso t >= 80.0 andalso t <= 112.0 then
+          ~((13.0 - r) / 4.0 * Math.sqrt ((17.0 - Real.abs (t - 95.0)) / 17.0))
+        else if r > 85.0 andalso t >= 80.0 andalso t <= 87.0 then
+          (r - 85.0) / 10.0 * ((87.0 - t) / 5.0)
+        else 0.0
+    in
+      if avg < 80.0 then (if t < 80.0 then t else avg)
+      else
         ~42.379
         + 2.04901523   * t
         + 10.14333127  * r
@@ -31,7 +43,8 @@ struct
         + 0.00122874   * t * t * r
         + 0.00085282   * t * r * r
         - 0.00000199   * t * t * r * r
-      end
+        + adjust
+    end
 
   fun heatIndexC {tC, rh} =
     fToC (heatIndexF {tF = cToF tC, rh = rh})
