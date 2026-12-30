@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/sjqtentacles/sml-windchill/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-windchill/actions/workflows/ci.yml)
 
-Zero-dependency Standard ML library for **apparent temperature indices**: NWS wind chill, NOAA heat index (Rothfusz polynomial), Canadian humidex, Steadman apparent temperature, Magnus dew point, and unit-conversion helpers.
+Zero-dependency Standard ML library for **apparent temperature indices**: NWS wind chill, NOAA/NWS heat index (Rothfusz polynomial with the humidity adjustments), Canadian humidex, Steadman apparent temperature, Magnus dew point, and unit-conversion helpers.
 
 ## API
 
@@ -68,7 +68,12 @@ Unit conversions:
 ## Scope and limitations
 
 - **Wind chill**: NWS 2001 formula; returns input temperature when T > 50 °F or wind < 3 mph.
-- **Heat index**: Rothfusz polynomial; `rh` is a **percentage (0..100)**; returns input temperature below 80 °F.
+- **Heat index**: NWS algorithm; `rh` is a **percentage (0..100)**. The simple
+  Steadman form averaged with T selects the regression: at 80 °F or more, the
+  Rothfusz polynomial plus the NWS low-humidity (`rh` < 13, 80..112 °F) and
+  high-humidity (`rh` > 85, 80..87 °F) adjustments. Otherwise the average itself
+  is the result; it can be slightly below T. Below 40 °F the input temperature
+  is returned.
 - **Humidex**: Canadian formula using Buck vapour-pressure approximation.
 - **apparentTempC** / **dewPointC**: `rh` is a **fraction (0..1)**.
 - No solar radiation or clothing corrections.

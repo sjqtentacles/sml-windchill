@@ -7,9 +7,12 @@ sig
   (* Wind chill in Celsius (km/h). Converts to F/mph, applies WC formula, converts back. *)
   val windChillC : {tC:real, windKmh:real} -> real
 
-  (* NOAA heat index (Fahrenheit). Valid T >= 80 F.
-     Uses Rothfusz polynomial; rh is a percentage (0..100).
-     Returns T if out of range. *)
+  (* NOAA/NWS heat index (Fahrenheit); rh is a percentage (0..100).
+     The simple form 0.5*(T + 61 + 1.2*(T-68) + 0.094*rh) is averaged with T.
+     If that is at least 80 F, the result is the Rothfusz polynomial with the
+     NWS adjustments for rh < 13 (80..112 F) and rh > 85 (80..87 F).
+     Otherwise it is that average, which can be slightly below T. Below 40 F the
+     heat index has no meaning and T is returned. *)
   val heatIndexF : {tF:real, rh:real} -> real
 
   (* Heat index in Celsius; rh is a percentage (0..100). *)
